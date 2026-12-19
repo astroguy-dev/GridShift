@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GridShift | Smart Production Scheduler</title>
+<style>
+:root{--bg:#0b1020;--panel:#131b2e;--panel2:#19243a;--text:#edf3ff;--muted:#9aabc6;--line:#2b3a56;--cyan:#55d6d0;--blue:#7da7ff;--orange:#ffbd69;--green:#74dfaa;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17294a 0,#0b1020 42%);color:var(--text);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{padding:26px max(22px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand{font-size:22px;font-weight:800;letter-spacing:.4px}.brand span{color:var(--cyan)}.tag{font-size:12px;color:var(--cyan);border:1px solid #2d7777;padding:5px 10px;border-radius:99px}
+main{max-width:1180px;margin:28px auto;padding:0 20px 50px}.intro{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:8px 0}p{color:var(--muted);margin:6px 0}.intro p{max-width:650px}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:var(--cyan);color:#07151b}.btn.secondary{background:#253550;color:var(--text);border:1px solid var(--line)}.btn:hover{filter:brightness(1.08)}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}.panel{background:linear-gradient(145deg,#172238,#111a2c);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 12px 30px #0002}.panel h2{font-size:17px;margin:0 0 4px}.sub{font-size:13px;color:var(--muted);margin-bottom:16px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.metric{background:#10192a;border:1px solid var(--line);border-radius:13px;padding:14px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{font-size:25px;display:block;margin-top:5px}.metric em{font-size:11px;color:var(--green);font-style:normal}
+.chart{height:205px;display:flex;align-items:end;gap:8px;padding:15px 5px 25px;border-bottom:1px solid var(--line);position:relative}.barwrap{height:100%;flex:1;display:flex;align-items:end;position:relative}.bar{width:100%;border-radius:5px 5px 0 0;background:linear-gradient(180deg,var(--orange),#b66d48);min-height:5px;position:relative}.bar.cheap{background:linear-gradient(180deg,var(--cyan),#278d91)}.bar span{position:absolute;top:-23px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}.hour{position:absolute;bottom:-23px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600;padding:9px 7px;border-bottom:1px solid var(--line)}td{padding:9px 7px;border-bottom:1px solid #26344c}input,select{background:#0d1728;border:1px solid #344661;border-radius:7px;color:var(--text);padding:7px;width:100%;min-width:55px}input:focus,select:focus{outline:1px solid var(--cyan)}.smallbtn{background:#263650;color:#dbe7ff;border:1px solid #3b506e;border-radius:7px;padding:6px 9px;cursor:pointer}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.results{margin-top:18px}.schedule-row{display:grid;grid-template-columns:105px 1fr 75px;gap:10px;align-items:center;margin:12px 0;font-size:12px}.track{height:20px;background:#0b1424;border-radius:6px;overflow:hidden;position:relative}.block{height:100%;position:absolute;border-radius:5px;background:linear-gradient(90deg,#478bdb,#66c9cf);font-size:10px;white-space:nowrap;overflow:hidden;padding:2px 5px;color:#07151b;font-weight:700}.note{border-left:3px solid var(--orange);padding:10px 12px;background:#241f1a;border-radius:0 8px 8px 0;color:#e8d4b8;font-size:12px;margin-top:14px}.good{color:var(--green)}.bad{color:var(--red)}.footer{margin-top:18px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.intro{align-items:start;flex-direction:column}.metrics{grid-template-columns:1fr 1fr 1fr}}@media(max-width:520px){header{align-items:start;flex-direction:column}.metrics{grid-template-columns:1fr}.schedule-row{grid-template-columns:78px 1fr 65px}}
+</style>
+</head>
+<body>
+<header><div class="brand">⚡ Grid<span>Shift</span></div><div class="tag">HACKDAY 2.0 · IND03</div></header>
+<main>
+<section class="intro">
+ <div><div class="eyebrow">Industry 4.0 · Energy-aware manufacturing</div><h1>Make production smarter.<br><span style="color:var(--cyan)">Not more expensive.</span></h1><p>GridShift creates a production plan that shifts flexible jobs away from expensive electricity hours while respecting deadlines. Explore the sample factory, change the inputs, and compare both schedules.</p></div>
+ <button class="btn" onclick="optimise()">⚙ Optimise schedule</button>
+</section>
+<div class="metrics">
+ <div class="metric"><small>Baseline energy cost</small><strong id="baseCost">₹0</strong><em>Original sequence</em></div>
+ <div class="metric"><small>Optimised energy cost</small><strong id="optCost">₹0</strong><em id="savingText">Run optimisation</em></div>
+ <div class="metric"><small>Estimated savings</small><strong id="savingPct">0%</strong><em>Compared with baseline</em></div>
+</div>
+<div class="grid">
+ <section class="panel">
+  <h2>Electricity tariff by hour</h2><div class="sub">Illustrative time-of-use tariff · ₹ per kWh</div>
+  <div class="chart" id="tariffChart"></div>
+  <div class="sub" style="margin-top:12px">Cheaper hours are shown in teal. More expensive peak hours are shown in amber.</div>
+ </section>
+ <section class="panel">
+  <h2>Factory assumptions</h2><div class="sub">Edit the sample operating conditions.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+   <label class="sub">Planning horizon (hours)<input id="horizon" type="number" min="8" max="24" value="12"></label>
+   <label class="sub">Factory energy use<input id="energy" type="number" min="1" max="1000" value="10"><span style="font-size:10px">kWh per operating hour</span></label>
+  </div>
+  <div class="note">Demo data only. Tariffs, job durations and energy use are fictional assumptions, not live electricity prices or an industrial control system.</div>
+ </section>
+</div>
+<section class="panel" style="margin-top:18px">
+ <h2>Production jobs</h2><div class="sub">Each job has a duration and a deadline (latest finish hour). All jobs use the same assumed energy rate.</div>
+ <div class="tablewrap"><table><thead><tr><th>Job</th><th>Duration (h)</th><th>Deadline (hour)</th><th></th></tr></thead><tbody id="jobs"></tbody></table></div>
+ <div class="actions"><button class="btn secondary" onclick="addJob()">＋ Add job</button><button class="btn secondary" onclick="resetDemo()">↺ Reset sample</button></div>
+</section>
+<div class="grid results">
+ <section class="panel"><h2>Baseline schedule</h2><div class="sub">Jobs run one after another in the listed order, starting at hour 0.</div><div id="baselineTimeline"></div><strong id="baselineTotal"></strong></section>
+ <section class="panel"><h2>Optimised schedule</h2><div class="sub">A deadline-aware scheduling heuristic searches feasible start times for lower-cost slots.</div><div id="optimisedTimeline"></div><strong id="optimisedTotal"></strong></section>
+</div>
+<section class="panel" style="margin-top:18px">
+ <h2>What changed?</h2><div class="sub">A judge-friendly explanation of the result.</div><div id="explanation" style="color:var(--muted)">Press “Optimise schedule” to generate a comparison.</div>
+</section>
+<div class="footer">GridShift is a decision-support prototype. It does not connect to a real factory or power grid.</div>
+</main>
+<script>
+const defaultJobs=[{name:"Batch A",duration:2,deadline:7},{name:"Batch B",duration:3,deadline:12},{name:"Batch C",duration:2,deadline:10},{name:"Batch D",duration:2,deadline:12}];
+const tariffs=[5,5,4,4,4,5,7,9,10,10,8,6,5,5,6,8,10,11,10,8,7,6,5,5];
+let jobs=defaultJobs.map(x=>({...x}));
+const money=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+function horizon(){return Math.max(8,Math.min(24,Number(document.getElementById("horizon").value)||12))}
+function rate(h){return tariffs[h%24]}
+function renderTariffs(){let H=horizon(),max=Math.max(...tariffs.slice(0,H));document.getElementById("tariffChart").innerHTML=tariffs.slice(0,H).map((v,i)=>`<div class="barwrap"><div class="bar ${v<=5?'cheap':''}" style="height:${v/max*100}%"><span>₹${v}</span></div><div class="hour">${i}:00</div></div>`).join("")}
+function renderJobs(){document.getElementById("jobs").innerHTML=jobs.map((j,i)=>`<tr><td><input aria-label="Job name" value="${j.name}" onchange="jobs[${i}].name=this.value"></td><td><input aria-label="Duration" type="number" min="1" max="12" value="${j.duration}" onchange="jobs[${i}].duration=Math.max(1,Math.min(12,+this.value||1))"></td><td><input aria-label="Deadline" type="number" min="1" max="24" value="${j.deadline}" onchange="jobs[${i}].deadline=Math.max(1,Math.min(24,+this.value||1))"></td><td><button class="smallbtn" onclick="removeJob(${i})">Remove</button></td></tr>`).join("")}
+function removeJob(i){jobs.splice(i,1);renderJobs()}
+function addJob(){if(jobs.length>=8)return alert("For this demo, use up to 8 jobs.");jobs.push({name:"New batch",duration:1,deadline:horizon()});renderJobs()}
+function cost(start,dur,energy){let c=0;for(let h=start;h<start+dur;h++)c+=rate(h)*energy;return c}
+function baseline(energy){let t=0,out=[];for(const j of jobs){out.push({...j,start:t,finish:t+j.duration,cost:cost(t,j.duration,energy)});t+=j.duration}return out}
+function optimise(){let H=horizon(),energy=Math.max(1,+document.getElementById("energy").value||10);renderTariffs();
+ // Greedy earliest-deadline-first; for each job, select the lowest-cost feasible contiguous slot
+ // after the previous job, while preserving enough time for remaining jobs.
+ let sorted=jobs.map((j,i)=>({...j,original:i})).sort((a,b)=>a.deadline-b.deadline);
+ let t=0,out=[],failed=[];
+ for(let k=0;k<sorted.length;k++){
+  const j=sorted[k],remaining=sorted.slice(k+1).reduce((s,x)=>s+x.duration,0);
+  let latest=Math.min(H-j.duration,j.deadline-j.duration,H-j.duration-remaining);
+  let candidates=[];
+  for(let s=t;s<=latest;s++)candidates.push({s,c:cost(s,j.duration,energy)});
+  if(!candidates.length){failed.push(j.name);continue}
+  candidates.sort((a,b)=>a.c-b.c||a.s-b.s);
+  let chosen=candidates[0];out.push({...j,start:chosen.s,finish:chosen.s+j.duration,cost:chosen.c});t=chosen.s+j.duration;
+ }
+ const base=baseline(energy),bc=base.reduce((s,j)=>s+j.cost,0),oc=out.reduce((s,j)=>s+j.cost,0),pct=bc?Math.max(0,(bc-oc)/bc*100):0;
+ document.getElementById("baseCost").textContent=money(bc);document.getElementById("optCost").textContent=money(oc);document.getElementById("savingPct").textContent=pct.toFixed(1)+"%";document.getElementById("savingText").textContent=oc<=bc?"Lower simulated energy cost":"Review schedule";
+ drawTimeline("baselineTimeline",base,H);drawTimeline("optimisedTimeline",out,H);
+ document.getElementById("baselineTotal").textContent="Total: "+money(bc);
+ document.getElementById("optimisedTotal").textContent="Total: "+money(oc);
+ let moved=out.filter(j=>j.start!==base.find(b=>b.original===j.original)?.start).length;
+ let msg=`The baseline runs jobs immediately in their listed order. GridShift sorts jobs by deadline, then checks feasible start hours and selects the lowest-tariff slot for each job without overlapping the previous job. `;
+ msg+=`In this sample, the estimated energy cost changes from ${money(bc)} to ${money(oc)} (${pct.toFixed(1)}% lower). `;
+ msg+=failed.length?`Some jobs could not be placed before their deadlines: ${failed.join(", ")}. Try extending the planning horizon or adjusting deadlines.`:`All scheduled jobs finish within their displayed deadlines. `;
+ msg+=`This is a transparent greedy heuristic, not a guaranteed globally optimal solution.`;
+ document.getElementById("explanation").textContent=msg;
+}
+function drawTimeline(id,arr,H){document.getElementById(id).innerHTML=arr.length?arr.map(j=>`<div class="schedule-row"><b>${j.name}</b><div class="track"><div class="block" style="left:${j.start/H*100}%;width:${Math.max(2,j.duration/H*100)}%" title="Hour ${j.start} to ${j.finish}">${j.start}:00–${j.finish}:00</div></div><span>${money(j.cost)}</span></div>`).join(""):`<p>No feasible jobs. Adjust deadlines or horizon.</p>`}
+function resetDemo(){jobs=defaultJobs.map(x=>({...x}));document.getElementById("horizon").value=12;document.getElementById("energy").value=10;renderJobs();optimise()}
+document.getElementById("horizon").addEventListener("change",()=>{renderTariffs();optimise()});
+document.getElementById("energy").addEventListener("change",optimise);
+renderJobs();renderTariffs();optimise();
+</script>
+</body></html>
